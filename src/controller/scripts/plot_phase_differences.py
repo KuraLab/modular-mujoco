@@ -74,14 +74,15 @@ def main() -> None:
         ax.plot(times, relative_rad, label=f"Module {module}",
                 marker="o" if data.size == 1 else None, linewidth=1.6, zorder=3)
 
-    ax.set_title(f"Phase difference from module {args.reference}")
-    ax.set_xlabel("Simulation time [s]")
-    ax.set_ylabel("Relative phase [rad]")
+    ax.set_xlabel("Simulation time [s]", fontsize=16)
+    ax.set_ylabel("Relative phase [rad]", fontsize=16)
     ax.set_ylim(-np.pi, np.pi)
     ax.set_yticks([-np.pi, -np.pi / 2, 0, np.pi / 2, np.pi],
                   labels=[r"$-\pi$", r"$-\pi/2$", "0", r"$\pi/2$", r"$\pi$"])
+    ax.tick_params(labelsize=14)
+    ax.xaxis.get_offset_text().set_fontsize(14)
     ax.grid(alpha=0.25)
-    ax.legend()
+    ax.legend(fontsize=14)
 
     output = args.out or csv_path.with_name(f"{csv_path.stem}_phase_ref{args.reference}.png")
     output.parent.mkdir(parents=True, exist_ok=True)

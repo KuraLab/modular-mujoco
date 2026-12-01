@@ -7,8 +7,8 @@
 > |---|---|
 > | Module with the Kurabayashi Lab paddle (60 mm by default; 40 mm and 80 mm included; the number is the size of the V-shaped blade, not the overall width) | `models/xml/modular_cad.xml`, `models/meshes/paddle{40,60,80}.stl` (meshes declared in `asset.xml`) |
 > | Two modules with the Kurabayashi Lab paddle, joined by the tetra 1-DOF connector | `models/xml/colony/test_2_tetra.xml`, `models/meshes/tetra_connector.stl` |
-> | Three CAD modules on a ring at 120° intervals | `models/xml/colony/test_3_ring.xml`, `src/controller/scripts/run_three_module_cpg.py` |
-> | Four CAD modules in a ring with vertical paddle strokes and an optional fixed center | `models/xml/colony/test_4_ring.xml`, `src/controller/scripts/run_four_module_cpg.py` |
+> | Three CAD modules on a ring at 120° intervals | `models/xml/colony/test_3_ring.xml`, `src/controller/scripts/run_ring_cpg.py --modules 3` |
+> | Four CAD modules in a ring with vertical paddle strokes and an optional fixed center | `models/xml/colony/test_4_ring.xml`, `src/controller/scripts/run_ring_cpg.py --modules 4` |
 > | Original CAD (mm, not transformed) | `models/cad/` |
 >
 > - Paddle size: change `mesh="paddle60"` in `modular_cad.xml` to `paddle40` or `paddle80`. Models that include `modular.xml` keep Kim's paddle (`paddle.STL`).
@@ -45,16 +45,19 @@
 >
 > Use `--float` for a simple surface-floating mode. A vertical spring and damper approximate net buoyancy about the starting height, with horizontal motion and all three rotations free. The viewer draws a waterline 15 mm above that height (`z = 0.515 m` for this model). The fluid loads are evaluated in the same uniform medium at every height.
 >
-> Run from the repository root with MuJoCo 3.3.7. Use `mjpython` with `--view` on macOS.
+> Run `run_ring_cpg.py` from the repository root with MuJoCo 3.3.7. Select the ring with `--modules 3` or `--modules 4`. The default is four modules. The previous `run_three_module_cpg.py` and `run_four_module_cpg.py` commands still select their respective rings by default. Use `mjpython` with `--view` on macOS.
 >
 > ```bash
-> .venv/bin/python src/controller/scripts/run_four_module_cpg.py
-> .venv/bin/python src/controller/scripts/run_four_module_cpg.py --sigma 0.1 --phi0 0 1.57 3.14 4.71 --omega1 7.9 --omega2 7.5 --omega3 7.2 --omega4 6.9
-> .venv/bin/python src/controller/scripts/run_four_module_cpg.py --omega 7.5 --random-phi0
-> .venv/bin/python src/controller/scripts/run_four_module_cpg.py --view
-> .venv/bin/python src/controller/scripts/run_four_module_cpg.py --float --view
-> .venv/bin/python src/controller/scripts/run_four_module_cpg.py --view --fixed-center
+> .venv/bin/python src/controller/scripts/run_ring_cpg.py --modules 4
+> .venv/bin/python src/controller/scripts/run_ring_cpg.py --modules 4 --sigma 0.1 --phi0 0 1.57 3.14 4.71 --omega1 7.9 --omega2 7.5 --omega3 7.2 --omega4 6.9
+> .venv/bin/python src/controller/scripts/run_ring_cpg.py --modules 4 --omega 7.5 --random-phi0
+> .venv/bin/python src/controller/scripts/run_ring_cpg.py --modules 4 --view
+> .venv/bin/python src/controller/scripts/run_ring_cpg.py --modules 4 --float --view
+> .venv/bin/python src/controller/scripts/run_ring_cpg.py --modules 4 --view --fixed-center
+> .venv/bin/python src/controller/scripts/run_ring_cpg.py --modules 4 --omega 7.5 --random-phi0 --sigma 5 --float --view --video logs/four_module_cpg.mp4
 > ```
+>
+> `--video` records a 30 fps MP4 and requires FFmpeg with `libx264` on your `PATH`. On Linux without a display, omit `--view` and prefix the command with `MUJOCO_GL=egl`.
 >
 > Both demos use the torque PD and phase feedback above. The four-module run defaults to open loop for 30 s, with initial phases (0, π/2, π, 3π/2) rad and angular frequencies (2.5, 2.4, 2.3, 2.2) × π rad/s. Override the phases in module order with `--phi0` and set individual natural angular frequencies with `--omega1` through `--omega4`. `--omega` sets the same value in rad/s for all four modules and takes precedence over individual values.
 >
@@ -78,8 +81,14 @@
 > The three-module demo starts flipped 180° about the X axis through its center in all three modes (free motion, `--fixed-center`, and `--float`). Use `--float` to add the surface restoring force and waterline. `--phi0` takes three phases and defaults to (0, 2π/3, 4π/3) rad. Use `--omega` for a common frequency, or `--omega1` through `--omega3` for individual frequencies, whose defaults are (2.5, 2.4, 2.3) × π rad/s. The default output is `logs/three_module_cpg.csv`.
 >
 > ```bash
-> .venv/bin/python src/controller/scripts/run_three_module_cpg.py --float --view --omega 7.5
+> .venv/bin/python src/controller/scripts/run_ring_cpg.py --modules 3 --float --view --omega 7.5
 > .venv/bin/python src/controller/scripts/plot_phase_differences.py --modules 3 --reference 1
+> ```
+>
+> Add `--video` with an `.mp4` path to record the three- or four-module demo at 30 fps. Install FFmpeg with `libx264` and make sure `ffmpeg` is on your `PATH` (`sudo apt install ffmpeg` on Ubuntu). Add `--view` to watch while recording. On a Linux machine without a display, omit `--view` and prefix the command with `MUJOCO_GL=egl`.
+>
+> ```bash
+> .venv/bin/python src/controller/scripts/run_ring_cpg.py --modules 3 --omega 7.5 --random-phi0 --sigma 5 --float --view --video logs/three_module_cpg.mp4
 > ```
 
 Simulation of modular robots with one active motor joint and one passive paddle joint per module. Run via pure Python scripts or as ROS2 C++ nodes. Includes linear time-periodic (LTP) analysis and harmonic transfer function (HTF) tools.

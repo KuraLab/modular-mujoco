@@ -25,15 +25,17 @@ import math
 import mujoco
 
 if __package__:
-    from .module_cpg import cpg_parser, run_cpg
+    from .module_cpg import LOG_DIR, MODEL_DIR, cpg_parser, run_cpg
 else:
-    from module_cpg import cpg_parser, run_cpg
+    from module_cpg import LOG_DIR, MODEL_DIR, cpg_parser, run_cpg
 
 
 def main() -> None:
-    parser = cpg_parser(
-        __doc__, "test_2_tetra.xml", "two_module_cpg.csv",
-        omega=(2.5 * math.pi, 2.4 * math.pi), phi0=(0.0, 0.0),
+    parser = cpg_parser(__doc__, module_count=2)
+    parser.add_argument("--phi0", type=float, nargs=2, default=(0.0, 0.0), help="initial phases [rad] in module order")
+    parser.set_defaults(
+        model=MODEL_DIR / "test_2_tetra.xml", out=LOG_DIR / "two_module_cpg.csv",
+        omega1=2.5 * math.pi, omega2=2.4 * math.pi,
     )
     args = parser.parse_args()
     elapsed, phi, angles = run_cpg(args)

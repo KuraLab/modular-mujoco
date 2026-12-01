@@ -2,17 +2,22 @@
 from __future__ import annotations
 
 import argparse
-from contextlib import nullcontext
+from contextlib import ExitStack, contextmanager, nullcontext
 import csv
 import math
 from pathlib import Path
-import random
+import shutil
+import subprocess
+import tempfile
 import time
+from typing import BinaryIO, Iterator
 
 import mujoco
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[3]
+MODEL_DIR = ROOT / "models" / "xml" / "colony"
+LOG_DIR = ROOT / "logs"
 
 # Settings used with the Kurabayashi Lab CAD model
 AMPLITUDE_DEG = 40.0   # motor target amplitude (motor_hinge range is +/-45 deg)
@@ -21,6 +26,7 @@ MOTOR_KD = 0.002
 MOTOR_MAX_SPEED = math.radians(60.0) / 0.18  # HS-5086WP at 4.8 V [rad/s]
 SENSOR_SIGN = -1       # Flex sensor polarity (S = -q / (2 q_limit))
 VIEW_SYNC_INTERVAL = 1.0 / 60.0
+VIDEO_FPS = 30
 FLOAT_DRAFT = 0.015          # Water level above the ring center at rest [m]
 HEAVE_PERIOD = 2.0          # Nominal period from the restoring force alone [s]
 HEAVE_DAMPING_RATIO = 0.25
@@ -59,24 +65,15 @@ def colony_angles(qpos: np.ndarray, rest_quat: np.ndarray | None = None) -> tupl
     return yaw, pitch, roll
 
 
-def cpg_parser(
-    description: str, model_file: str, csv_file: str,
-    omega: tuple[float, ...], phi0: tuple[float, ...],
-    *, allow_random_phi0: bool = False,
-) -> argparse.ArgumentParser:
+def cpg_parser(description: str, module_count: int) -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=description, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--model", type=Path, default=ROOT / "models" / "xml" / "colony" / model_file)
+    p.add_argument("--model", type=Path)
     p.add_argument("--duration", type=float, default=30.0, help="simulation time [s]")
-    for i, frequency in enumerate(omega, start=1):
-        p.add_argument(f"--omega{i}", type=float, default=frequency, help=f"module {i} angular frequency [rad/s]")
+    for i in range(1, module_count + 1):
+        p.add_argument(f"--omega{i}", type=float, help=f"module {i} angular frequency [rad/s]")
     p.add_argument("--sigma", type=float, default=0.0, help="feedback gain (0 = open loop)")
-    phase_options = p.add_mutually_exclusive_group() if allow_random_phi0 else p
-    phase_options.add_argument("--phi0", type=float, nargs=len(phi0), default=phi0, help="initial phases [rad] in module order")
-    if allow_random_phi0:
-        phase_options.add_argument("--random-phi0", action="store_true", help="draw each initial phase uniformly from [0, 2*pi) rad")
-        p.add_argument("--seed", type=int, help="seed for --random-phi0")
     p.add_argument("--log-every", type=int, default=10, help="save every N physics steps")
-    p.add_argument("--out", type=Path, default=ROOT / "logs" / csv_file)
+    p.add_argument("--out", type=Path)
     p.add_argument("--view", action="store_true", help="open the MuJoCo viewer (use mjpython on macOS)")
     return p
 
@@ -114,9 +111,36 @@ def load_cpg_model(
     return spec.compile()
 
 
+@contextmanager
+def video_encoder(path: Path, width: int, height: int) -> Iterator[BinaryIO]:
+    """Stream RGB frames to FFmpeg and publish the MP4 once encoding succeeds."""
+    ffmpeg = shutil.which("ffmpeg")
+    if ffmpeg is None:
+        raise RuntimeError("--video requires FFmpeg with libx264 on PATH")
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=path.parent) as tmp_dir:
+        temporary_video = Path(tmp_dir) / "recording.mp4"
+        command = [
+            ffmpeg, "-hide_banner", "-loglevel", "error",
+            "-f", "rawvideo", "-pixel_format", "rgb24", "-video_size", f"{width}x{height}",
+            "-framerate", str(VIDEO_FPS), "-i", "pipe:0", "-an",
+            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(temporary_video),
+        ]
+        try:
+            with subprocess.Popen(command, stdin=subprocess.PIPE) as encoder:
+                assert encoder.stdin is not None
+                yield encoder.stdin
+        except BrokenPipeError as exc:
+            raise RuntimeError("FFmpeg stopped while saving the video") from exc
+        if encoder.returncode != 0:
+            raise RuntimeError(f"FFmpeg exited with status {encoder.returncode}")
+        temporary_video.replace(path)
+
+
 def run_cpg(
     args: argparse.Namespace, *, fixed_center: bool = False, follow_colony: bool = False,
-    float_at_surface: bool = False, flip_start_pose: bool = False,
+    float_at_surface: bool = False, flip_start_pose: bool = False, video_path: Path | None = None,
 ) -> tuple[float, list[float], dict[str, float]]:
     """Run and log the demo, then return its elapsed time, phases, and orientation angles."""
     model = load_cpg_model(
@@ -164,21 +188,53 @@ def run_cpg(
     rows = []
 
     viewer_context = nullcontext()
-    camera_target = None
+    camera_target = data.xpos[model.jnt_bodyid[colony_joint]] if follow_colony else None
+    step_count = int(round(args.duration / dt))
+    if video_path is not None:
+        if step_count < 1:
+            raise ValueError("--video requires at least one simulation step")
+        width, height = 640, 480
+        model.vis.global_.offwidth = max(model.vis.global_.offwidth, width)
+        model.vis.global_.offheight = max(model.vis.global_.offheight, height)
     if args.view:
         from mujoco import viewer as mj_viewer
         viewer_context = mj_viewer.launch_passive(model, data)
-        if follow_colony:
-            camera_target = data.xpos[model.jnt_bodyid[colony_joint]]
 
-    step_count = int(round(args.duration / dt))
-    with viewer_context as viewer:
+    with ExitStack() as stack:
+        viewer = stack.enter_context(viewer_context)
+        renderer = None
+        if video_path is not None:
+            video = stack.enter_context(video_encoder(video_path, width, height))
+            renderer = stack.enter_context(mujoco.Renderer(model, height=height, width=width))
+            video_camera = mujoco.MjvCamera()
+            mujoco.mjv_defaultFreeCamera(model, video_camera)
+            video_frame = 0
         if viewer is not None:
             playback_start = time.monotonic()
             next_sync = playback_start + VIEW_SYNC_INTERVAL
         for step in range(step_count):
             if viewer is not None and not viewer.is_running():
                 break
+
+            if renderer is not None:
+                # Sample the current state for frame times in this physics step.
+                frame_limit = math.ceil((step + 1) * dt * VIDEO_FPS - 1e-9)
+                if video_frame < frame_limit:
+                    mujoco.mj_kinematics(model, data)
+                    mujoco.mj_camlight(model, data)
+                    if viewer is not None:
+                        with viewer.lock():
+                            if camera_target is not None:
+                                viewer.cam.lookat[:] = camera_target
+                            renderer.update_scene(data, camera=viewer.cam, scene_option=viewer.opt)
+                    else:
+                        if camera_target is not None:
+                            video_camera.lookat[:] = camera_target
+                        renderer.update_scene(data, camera=video_camera)
+                    frame = renderer.render().tobytes()
+                    for _ in range(video_frame, frame_limit):
+                        video.write(frame)
+                    video_frame = frame_limit
 
             s = [flex_sensor(data.qpos[q], q_limit) for q in paddle]
             motor_before = data.qpos[motor_qpos]
@@ -215,6 +271,9 @@ def run_cpg(
                 viewer.sync()
                 next_sync = time.monotonic() + VIEW_SYNC_INTERVAL
 
+        if renderer is not None and video_frame == 0:
+            raise RuntimeError("No video frames were recorded")
+
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("w", newline="") as f:
         w = csv.writer(f)
@@ -224,34 +283,3 @@ def run_cpg(
         w.writerows(rows)
 
     return data.time, phi, dict(zip(angle_names, colony_angles(orientation, rest_quat)))
-
-
-def run_ring_cpg(
-    description: str, model_file: str, csv_file: str,
-    omega: tuple[float, ...], phi0: tuple[float, ...],
-) -> None:
-    """Parse the ring demos' options and run the shared controller."""
-    parser = cpg_parser(description, model_file, csv_file, omega, phi0, allow_random_phi0=True)
-    parser.add_argument("--omega", type=float, help="set all natural angular frequencies [rad/s], overriding individual values")
-    motion = parser.add_mutually_exclusive_group()
-    motion.add_argument("--fixed-center", action="store_true", help="pin the center while allowing rotation about all three axes")
-    motion.add_argument("--float", dest="float_at_surface", action="store_true", help="apply a vertical restoring force near the water surface")
-    args = parser.parse_args()
-    if args.omega is not None:
-        for i in range(1, len(omega) + 1):
-            setattr(args, f"omega{i}", args.omega)
-
-    if args.random_phi0:
-        rng = random.Random(args.seed)
-        args.phi0 = tuple(rng.random() * math.tau for _ in phi0)
-        print(f"initial phases [rad] = {args.phi0}")
-    elif args.seed is not None:
-        parser.error("--seed requires --random-phi0")
-
-    elapsed, _, angles = run_cpg(
-        args, fixed_center=args.fixed_center, follow_colony=True, float_at_surface=args.float_at_surface,
-        flip_start_pose=True,
-    )
-    print(f"MuJoCo {mujoco.__version__}, {elapsed:.1f} s simulated, sigma = {args.sigma:g}")
-    print("colony " + ", ".join(f"{axis} = {math.degrees(angle):+.1f} deg" for axis, angle in angles.items()))
-    print(f"log: {args.out}")
