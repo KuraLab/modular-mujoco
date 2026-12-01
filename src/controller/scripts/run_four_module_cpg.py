@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Drive four CAD paddles through vertical strokes with phase oscillators.
 
-The ring can translate and rotate freely. Pass --float to let it bob near
-the water surface or --fixed-center to hold its center in place. Pass --sigma
-to enable feedback from each passive paddle.
+The ring starts flipped 180 degrees about the X axis and can translate and
+rotate freely. Pass --float to let it bob near the water surface or
+--fixed-center to hold its center in place. Pass --sigma to enable feedback
+from each passive paddle.
 """
 from __future__ import annotations
 

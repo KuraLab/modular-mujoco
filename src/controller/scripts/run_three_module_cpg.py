@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Drive three CAD paddles mounted 120 degrees apart on a ring.
 
-The ring can translate and rotate freely. Pass --float to let it bob near
-the water surface or --fixed-center to hold its center in place. Pass --sigma
-to enable feedback from each passive paddle.
+The ring starts flipped 180 degrees about the X axis and can translate and
+rotate freely. Pass --float to let it bob near the water surface or
+--fixed-center to hold its center in place. Pass --sigma to enable feedback
+from each passive paddle.
 """
 from __future__ import annotations
 

@@ -35,10 +35,16 @@ def flex_sensor(q: float, q_limit: float) -> float:
     return SENSOR_SIGN * float(np.clip(q / (2.0 * q_limit), -0.5, 0.5))
 
 
-def colony_angles(qpos: np.ndarray) -> tuple[float, ...]:
+def colony_angles(qpos: np.ndarray, rest_quat: np.ndarray | None = None) -> tuple[float, ...]:
     """Return hinge yaw or quaternion yaw, pitch and roll in ZYX order."""
     if qpos.size == 1:
         return (float(qpos[0]),)
+
+    if rest_quat is not None:
+        # Ball joint angles are relative to the body's resting orientation.
+        orientation = np.empty(4)
+        mujoco.mju_mulQuat(orientation, rest_quat, qpos)
+        qpos = orientation
 
     rotation = np.empty(9)
     mujoco.mju_quat2Mat(rotation, qpos)
@@ -75,17 +81,20 @@ def cpg_parser(
     return p
 
 
-def load_cpg_model(path: Path, fixed_center: bool, *, float_at_surface: bool = False) -> mujoco.MjModel:
-    if not fixed_center and not float_at_surface:
+def load_cpg_model(
+    path: Path, fixed_center: bool, *, float_at_surface: bool = False, flip_start_pose: bool = False,
+) -> mujoco.MjModel:
+    if not (fixed_center or float_at_surface or flip_start_pose):
         return mujoco.MjModel.from_xml_path(str(path))
 
     spec = mujoco.MjSpec.from_file(str(path))
     joint = spec.joint("colony_orientation")
     if joint is None:
         joint = spec.joint("colony_yaw")
-    if float_at_surface:
-        if joint is None or joint.type != mujoco.mjtJoint.mjJNT_FREE:
-            raise ValueError("--float requires a free colony joint")
+    free_colony = joint is not None and joint.type == mujoco.mjtJoint.mjJNT_FREE
+    if float_at_surface and not free_colony:
+        raise ValueError("--float requires a free colony joint")
+    if free_colony and (float_at_surface or flip_start_pose):
         colony = joint.parent
         start = colony.pos.copy()
         # Place the half-turn at the colony origin so reset also starts face up.
@@ -94,22 +103,25 @@ def load_cpg_model(path: Path, fixed_center: bool, *, float_at_surface: bool = F
             flip.set_frame(colony.frame)
         colony.set_frame(flip)
         colony.pos[:] = 0
-        spec.worldbody.add_geom(
-            name="water_surface", type=mujoco.mjtGeom.mjGEOM_PLANE,
-            pos=[0, 0, start[2] + FLOAT_DRAFT], size=[0, 0, 0.05],
-            rgba=[0.22, 0.56, 0.76, 0.22], contype=0, conaffinity=0,
-        )
-    elif joint is not None and joint.type == mujoco.mjtJoint.mjJNT_FREE:
+        if float_at_surface:
+            spec.worldbody.add_geom(
+                name="water_surface", type=mujoco.mjtGeom.mjGEOM_PLANE,
+                pos=[0, 0, start[2] + FLOAT_DRAFT], size=[0, 0, 0.05],
+                rgba=[0.22, 0.56, 0.76, 0.22], contype=0, conaffinity=0,
+            )
+    if fixed_center and free_colony and not float_at_surface:
         joint.type = mujoco.mjtJoint.mjJNT_BALL
     return spec.compile()
 
 
 def run_cpg(
     args: argparse.Namespace, *, fixed_center: bool = False, follow_colony: bool = False,
-    float_at_surface: bool = False,
+    float_at_surface: bool = False, flip_start_pose: bool = False,
 ) -> tuple[float, list[float], dict[str, float]]:
     """Run and log the demo, then return its elapsed time, phases, and orientation angles."""
-    model = load_cpg_model(args.model, fixed_center, float_at_surface=float_at_surface)
+    model = load_cpg_model(
+        args.model, fixed_center, float_at_surface=float_at_surface, flip_start_pose=flip_start_pose,
+    )
     data = mujoco.MjData(model)
     dt = model.opt.timestep
     max_motor_step = MOTOR_MAX_SPEED * dt
@@ -136,6 +148,9 @@ def run_cpg(
         position = ()
         orientation = colony_qpos
         position_columns = ()
+    rest_quat = None
+    if flip_start_pose and colony_qpos.size == 4:
+        rest_quat = model.body_quat[model.jnt_bodyid[colony_joint]]
     angle_names = ("yaw", "pitch", "roll") if orientation.size == 4 else ("yaw",)
     if float_at_surface:
         # The free joint's first three DOFs translate along the world axes.
@@ -168,8 +183,9 @@ def run_cpg(
             s = [flex_sensor(data.qpos[q], q_limit) for q in paddle]
             motor_before = data.qpos[motor_qpos]
             if step % args.log_every == 0:
+                angles = colony_angles(orientation, rest_quat)
                 rows.append([data.time, *phi, *motor_before,
-                             *(data.qpos[q] for q in paddle), *s, *colony_angles(orientation), *position])
+                             *(data.qpos[q] for q in paddle), *s, *angles, *position])
             for i, (q, v) in enumerate(zip(motor_qpos, motor_dofs)):
                 phi[i] += dt * (omega[i] + args.sigma * z_profile(phi[i]) * s[i])
                 torque = MOTOR_KP * (amplitude * math.cos(phi[i]) - data.qpos[q]) - MOTOR_KD * data.qvel[v]
@@ -207,7 +223,7 @@ def run_cpg(
                     *(f"colony_{name}_rad" for name in angle_names), *position_columns])
         w.writerows(rows)
 
-    return data.time, phi, dict(zip(angle_names, colony_angles(orientation)))
+    return data.time, phi, dict(zip(angle_names, colony_angles(orientation, rest_quat)))
 
 
 def run_ring_cpg(
@@ -234,6 +250,7 @@ def run_ring_cpg(
 
     elapsed, _, angles = run_cpg(
         args, fixed_center=args.fixed_center, follow_colony=True, float_at_surface=args.float_at_surface,
+        flip_start_pose=True,
     )
     print(f"MuJoCo {mujoco.__version__}, {elapsed:.1f} s simulated, sigma = {args.sigma:g}")
     print("colony " + ", ".join(f"{axis} = {math.degrees(angle):+.1f} deg" for axis, angle in angles.items()))

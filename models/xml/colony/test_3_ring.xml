@@ -13,15 +13,15 @@
     <!-- The mounts form a rigid assembly. Its mass and inertia come from the CAD modules. -->
     <body name="colony" pos="0 0 0.5">
       <freejoint name="colony_orientation"/>
-      <!-- The mounts are spaced by 120 degrees at a radius of 60 mm.
+      <!-- The mounts are spaced by 120 degrees at a radius of 48 mm.
            Tangent hinge axes let the paddles stroke up and down at the pivot height. -->
-      <body name="bot1" pos="0.06 0 0.008" xyaxes="0 -1 0  -1 0 0">
+      <body name="bot1" pos="0.048 0 0.008" xyaxes="0 -1 0  -1 0 0">
         <attach model="modbot" body="main_body" prefix="r1_"/>
       </body>
-      <body name="bot2" pos="-0.03 0.051961524227 0.008" xyaxes="0.866025403784 0.5 0  0.5 -0.866025403784 0">
+      <body name="bot2" pos="-0.024 0.041569219382 0.008" xyaxes="0.866025403784 0.5 0  0.5 -0.866025403784 0">
         <attach model="modbot" body="main_body" prefix="r2_"/>
       </body>
-      <body name="bot3" pos="-0.03 -0.051961524227 0.008" xyaxes="-0.866025403784 0.5 0  0.5 0.866025403784 0">
+      <body name="bot3" pos="-0.024 -0.041569219382 0.008" xyaxes="-0.866025403784 0.5 0  0.5 0.866025403784 0">
         <attach model="modbot" body="main_body" prefix="r3_"/>
       </body>
     </body>

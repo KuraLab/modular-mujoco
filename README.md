@@ -41,9 +41,9 @@
 >
 > Modules 1–4 are mounted on +X, +Y, −X and −Y at a radius of 60 mm, with about 85 mm between neighboring mounts. The hinge axes are tangent to the ring so the outward-facing paddles stroke up and down. For the 40, 60 and 80 mm paddle meshes, the projected CAD stays within separate 90° sectors across the full joint ranges (motor ±45°, passive paddle ±22.5°). This leaves at least 3.3 mm of clearance between neighboring modules and a central opening of about 36 mm in the plane of the ring.
 >
-> A massless rigid parent stands in for the module connections. The ring starts at (0, 0, 0.5) m and its free joint allows three translations and three rotations. Use `--fixed-center` to select a ball joint that holds the center while allowing all three rotations. The CAD modules supply the mass and inertia, and the center stays open.
+> A massless rigid parent stands in for the module connections. The ring starts at (0, 0, 0.5) m, flipped 180° about the X axis through its center in all modes. Its free joint allows three translations and three rotations. Use `--fixed-center` to select a ball joint that holds the center while allowing all three rotations. The CAD modules supply the mass and inertia, and the center stays open.
 >
-> Use `--float` for a simple surface-floating mode. The ring starts flipped 180° about the X axis through its center. A vertical spring and damper approximate net buoyancy about the starting height, with horizontal motion and all three rotations free. The viewer draws a waterline 15 mm above that height (`z = 0.515 m` for this model). The fluid loads are evaluated in the same uniform medium at every height.
+> Use `--float` for a simple surface-floating mode. A vertical spring and damper approximate net buoyancy about the starting height, with horizontal motion and all three rotations free. The viewer draws a waterline 15 mm above that height (`z = 0.515 m` for this model). The fluid loads are evaluated in the same uniform medium at every height.
 >
 > Run from the repository root with MuJoCo 3.3.7. Use `mjpython` with `--view` on macOS.
 >
@@ -73,9 +73,9 @@
 >
 > **Three-module Volvocine ring**
 >
-> The three mounts start at +X and advance in 120° steps about world Z. The 60 mm mounting radius gives about 104 mm between neighboring mounts. All three paddle sizes fit through their full joint ranges with at least 24.6 mm of clearance between modules in the projection onto the ring plane.
+> The three mounts start at +X and advance in 120° steps about world Z. The 48 mm mounting radius gives about 83 mm between neighboring mounts. For all three paddle sizes, the projected CAD stays within separate 120° sectors across the full joint ranges, leaving at least 3.8 mm of clearance in the ring plane.
 >
-> The three-module demo uses the same controller and modes as the four-module demo, including free motion, `--fixed-center` and `--float` with an inverted starting pose. `--phi0` takes three phases and defaults to (0, 2π/3, 4π/3) rad. Use `--omega` for a common frequency, or `--omega1` through `--omega3` for individual frequencies, whose defaults are (2.5, 2.4, 2.3) × π rad/s. The default output is `logs/three_module_cpg.csv`.
+> The three-module demo starts flipped 180° about the X axis through its center in all three modes (free motion, `--fixed-center`, and `--float`). Use `--float` to add the surface restoring force and waterline. `--phi0` takes three phases and defaults to (0, 2π/3, 4π/3) rad. Use `--omega` for a common frequency, or `--omega1` through `--omega3` for individual frequencies, whose defaults are (2.5, 2.4, 2.3) × π rad/s. The default output is `logs/three_module_cpg.csv`.
 >
 > ```bash
 > .venv/bin/python src/controller/scripts/run_three_module_cpg.py --float --view --omega 7.5
