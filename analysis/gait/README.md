@@ -1,9 +1,12 @@
 # Two-module gait transitions
 
-[All 11 figures (PDF)](results/figures/gait.pdf) · [Experiment settings](results/data/configs.json) · [Closed-loop measurements](results/data/closed.csv) · [Open-loop measurements](results/data/open.csv)
+[Japanese LaTeX report](gait.tex) · [All 11 figures (PDF)](results/figures/gait.pdf) · [Experiment settings](results/data/configs.json) · [Closed-loop measurements](results/data/closed.csv) · [Open-loop measurements](results/data/open.csv)
 
 The two oscillators have identical natural angular velocities. Throughout this study
-`w = omega0 / pi`, `psi = phi2 - phi1` and `psi0` is the initial difference divided by π.
+`w = omega0 / pi`. The plots and report use the phase difference ψ = φ₂ − φ₁ and
+its initial value ψ₀ in radians. For compatibility, the CLI and CSV fields
+`psi0`, `mean_pi`, `final_pi`, `psi_pi` and the `psi` input in `map.csv` use multiples
+of π. The traces and the map outputs `P` and `F` are already in radians.
 The model is `test_2_tetra.xml`, with a fixed shaft and a common paddle spring constant in N·m/rad.
 
 ## Findings
@@ -91,6 +94,33 @@ rose markedly above w = 2.55. The results include the existing actuator limits,
 fluid forces and joint stops. They establish frequency dependence in this model.
 They do not isolate resonance as the cause. No time-step refinement, physical
 calibration, full-state Floquet analysis or energy optimization was performed.
+
+## LaTeX report
+
+Upload [gait-overleaf.zip](gait-overleaf.zip) as a project and select LaTeX
+for the bundled upLaTeX configuration. For an existing Japanese document,
+copy the archive's `Figures/` and `gait-content.tex` into the project, load
+`graphicx` and `subcaption` in the preamble and use `\input{gait-content}`.
+
+The [individual PDF and PNG files](results/figures/panels) include axis labels
+and legends. Edit subcaptions and figure captions in [gait.tex](gait.tex).
+The final grid is shown as an overview with 24 additional standalone panels
+available in the ZIP. After editing the source or regenerating the figures,
+run `.venv/bin/python analysis/gait/overleaf.py` to refresh the ZIP.
+
+To build the report
+with upLaTeX, jsarticle and dvipdfmx, run from the repository root:
+
+~~~bash
+mkdir -p logs/gait-tex
+cd analysis/gait
+uplatex -halt-on-error -output-directory=../../logs/gait-tex gait.tex
+dvipdfmx -o ../../logs/gait-tex/gait.pdf ../../logs/gait-tex/gait.dvi
+~~~
+
+The report is written to `logs/gait-tex/gait.pdf`. The combined figure PDF
+in `results/figures` contains only the plots. To reuse a figure in another
+document, copy its figure environment and adjust the graphics path.
 
 ## Reproduction
 

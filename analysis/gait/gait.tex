@@ -1,0 +1,323 @@
+% Compile in analysis/gait with upLaTeX and dvipdfmx.
+\documentclass[uplatex,dvipdfmx,a4paper,10pt]{jsarticle}
+\usepackage{graphicx,subcaption}
+\graphicspath{{results/figures/}}
+
+\begin{document}
+\section*{2モジュールの位相同期と固有角周波数}
+2つの振動子の固有角周波数を共通の $\omega_0$ とし，図中では
+$w=\omega_0/\pi$ を用いる．位相差を $\psi=\phi_2-\phi_1$，初期値を
+$\psi_0=\psi(0)$ と定義し，いずれもラジアンで示す．
+$\psi=0$ が同相，$\psi=\pm\pi$ が逆相に対応する．
+両パドルの自由関節に同じねじりばねを設け，ばね定数を $k_p$
+（単位は $\mathrm{N\,m/rad}$），自然角を $0$ とした．
+$\sigma$ はセンサフィードバックのゲインである．
+
+\begin{figure}[tb]
+  \centering
+  \begin{subfigure}[t]{0.495\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{panels/01_branches_closed.pdf}
+    \caption{閉ループの円平均（$\sigma=5$）}
+    \label{fig:gait-01-branches-closed}
+  \end{subfigure}%
+  \hfill%
+  \begin{subfigure}[t]{0.495\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{panels/01_branches_open.pdf}
+    \caption{弱結合近似による平衡点}
+    \label{fig:gait-01-branches-open}
+  \end{subfigure}%
+  \caption{固有角周波数と同期位相差の関係（$k_p=0.03$）．
+  閉ループでは同期した試行のみを示す．
+  灰色の印は初期値を同相または逆相に置いた試行で，これだけでは引き込みを判定できない．
+  平衡点は開ループで求めた相互作用関数から予測した．
+  同相と逆相では $\pm0.025\pi$ の摂動から傾きを求め，中間の零点は16点の位相差から奇成分を線形補間した．}
+  \label{fig:gait-branches}
+\end{figure}
+
+\begin{figure}[tb]
+  \centering
+  \begin{subfigure}[t]{1\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{panels/02_basins_fine.pdf}
+    \caption{16通りの初期位相差（判定区間 60～120秒）}
+    \label{fig:gait-02-basins-fine}
+  \end{subfigure}%
+  \par\medskip
+  \begin{subfigure}[t]{1\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{panels/02_basins_long.pdf}
+    \caption{5通りの初期位相差（判定区間 360～480秒）}
+    \label{fig:gait-02-basins-long}
+  \end{subfigure}%
+  \caption{初期位相差 $\psi_0$ ごとの同期状態（$k_p=0.03$，$\sigma=5$）．
+  480秒の試行では $w=2.40$ から $2.65$ までの各測定点で，同相と逆相の両方が観測された．
+  灰色は観測時間内に分類できなかった試行を示す．}
+  \label{fig:gait-basins}
+\end{figure}
+
+\section*{初期位相差と機械状態の影響}
+$k_p=0.03$，$\sigma=5$ で初期値の影響を調べた．
+$w=2.50$ では，初期位相差が $0.05\pi$ と $0.25\pi$ の場合は同相に，
+$0.50\pi$，$0.75\pi$，$0.95\pi$ の場合は逆相に収束した．
+一方，初期位相差を揃えても，パドルの角度や角速度によって次の周期の応答は異なる．
+
+\begin{figure}[tb]
+  \centering
+  \begin{subfigure}[t]{0.325\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{panels/03_time_series_w22.pdf}
+    \caption{$w=2.20$}
+    \label{fig:gait-03-time-series-w22}
+  \end{subfigure}%
+  \hfill%
+  \begin{subfigure}[t]{0.325\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{panels/03_time_series_w25.pdf}
+    \caption{$w=2.50$}
+    \label{fig:gait-03-time-series-w25}
+  \end{subfigure}%
+  \hfill%
+  \begin{subfigure}[t]{0.325\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{panels/03_time_series_w28.pdf}
+    \caption{$w=2.80$}
+    \label{fig:gait-03-time-series-w28}
+  \end{subfigure}%
+  \caption{位相差 $\psi$ の時間変化．
+  色は初期位相差 $\psi_0$，網掛けは収束判定に用いた最後の120秒を表す．
+  位相差は周期の境界で折り返さずに示した．$w=2.20$ では5試行すべてが同相に，$w=2.80$ ではすべてが逆相に収束した．}
+  \label{fig:gait-time}
+\end{figure}
+
+\begin{figure}[tb]
+  \centering
+  \begin{subfigure}[t]{0.325\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{panels/04_return_map_P_w22.pdf}
+    \caption{$P(\psi_n)$，$w=2.20$}
+    \label{fig:gait-04-return-map-P-w22}
+  \end{subfigure}%
+  \hfill%
+  \begin{subfigure}[t]{0.325\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{panels/04_return_map_P_w25.pdf}
+    \caption{$P(\psi_n)$，$w=2.50$}
+    \label{fig:gait-04-return-map-P-w25}
+  \end{subfigure}%
+  \hfill%
+  \begin{subfigure}[t]{0.325\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{panels/04_return_map_P_w28.pdf}
+    \caption{$P(\psi_n)$，$w=2.80$}
+    \label{fig:gait-04-return-map-P-w28}
+  \end{subfigure}%
+  \par\medskip
+  \begin{subfigure}[t]{0.325\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{panels/04_return_map_F_w22.pdf}
+    \caption{$F(\psi_n)$，$w=2.20$}
+    \label{fig:gait-04-return-map-F-w22}
+  \end{subfigure}%
+  \hfill%
+  \begin{subfigure}[t]{0.325\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{panels/04_return_map_F_w25.pdf}
+    \caption{$F(\psi_n)$，$w=2.50$}
+    \label{fig:gait-04-return-map-F-w25}
+  \end{subfigure}%
+  \hfill%
+  \begin{subfigure}[t]{0.325\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{panels/04_return_map_F_w28.pdf}
+    \caption{$F(\psi_n)$，$w=2.80$}
+    \label{fig:gait-04-return-map-F-w28}
+  \end{subfigure}%
+  \caption{機械状態による1周期後の応答の違い．
+  $\phi_1$ が $2\pi$ の整数倍を正方向に通過する時点で位相差を記録した．
+  次の位相差を $P(\psi_n)=\psi_{n+1}$，変化量を $F(\psi_n)=\psi_{n+1}-\psi_n$ とした．
+  64通りの位相差で，静止状態，16秒間の開ループ駆動後，駆動後に両パドルの角度と角速度に
+  逆向きの摂動を加えた状態を比較した．}
+  \label{fig:gait-map}
+\end{figure}
+
+\section*{相互作用関数とばね定数}
+センサ入力を $S_i$，位相応答関数を $Z(\phi)=-\cos\phi$ とする．
+開ループでは位相差が一定に保たれる．このとき過渡応答を除いた整数周期の時間平均から
+\[
+  \Gamma(\psi)=\left\langle Z(\phi_2)S_2-Z(\phi_1)S_1\right\rangle
+\]
+を求めた．弱い正のフィードバックのもとで $\dot\psi\simeq\sigma\Gamma(\psi)$
+と近似すると，零点での傾きが負のとき位相差はその零点に近づく．
+
+\begin{figure}[tb]
+  \centering
+  \begin{subfigure}[t]{0.495\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{panels/05_coupling_k001.pdf}
+    \caption{$k_p=0.01$}
+    \label{fig:gait-05-coupling-k001}
+  \end{subfigure}%
+  \hfill%
+  \begin{subfigure}[t]{0.495\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{panels/05_coupling_k003.pdf}
+    \caption{$k_p=0.03$}
+    \label{fig:gait-05-coupling-k003}
+  \end{subfigure}%
+  \caption{開ループ（$\sigma=0$）の相互作用関数．
+  各点は周期平均を示し，$\psi=\pi$ には $-\pi$ の値を再掲した．
+  $k_p=0.03$，$w=2.50$ では，奇成分の中間の零点は $\psi\simeq\pm0.438\pi$ にあり，正の傾きから反発が予測される．}
+  \label{fig:gait-coupling}
+\end{figure}
+
+\begin{figure}[tb]
+  \centering
+  \begin{subfigure}[t]{1\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{panels/06_distribution_open.pdf}
+    \caption{弱結合近似による予測（$w$ の刻み $0.1$）}
+    \label{fig:gait-06-distribution-open}
+  \end{subfigure}%
+  \par\medskip
+  \begin{subfigure}[t]{1\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{panels/06_distribution_closed.pdf}
+    \caption{閉ループの結果（$\sigma=5$，$w$ の刻み $0.5$）}
+    \label{fig:gait-06-distribution-closed}
+  \end{subfigure}%
+  \caption{ばね定数と固有角周波数による同期状態の変化．
+  同相と逆相における $\Gamma$ の傾きから予測した引き込み，閉ループで
+  4初期値のうち少なくとも1つから到達した同期状態を比較した．
+  縦軸は各ばね定数を等間隔に配置した．}
+  \label{fig:gait-distribution}
+\end{figure}
+
+\section*{周波数の掃引と弱いフィードバックでの予測}
+周波数を上げた場合と下げた場合で異なる経路をたどった．
+ただし，同相や逆相に正確に一致すると，その近傍からは離れていく条件でも同じ位相差を保ち得る．
+微小な摂動を加えると遷移位置が各点の保持時間によって変わるため，準静的なヒステリシス幅は確定できない．
+
+\begin{figure}[tb]
+  \centering
+  \begin{subfigure}[t]{0.495\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{panels/07_history_exact.pdf}
+    \caption{全状態をそのまま引き継ぐ}
+    \label{fig:gait-07-history-exact}
+  \end{subfigure}%
+  \hfill%
+  \begin{subfigure}[t]{0.495\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{panels/07_history_offset.pdf}
+    \caption{切替時に $\phi_2$ に摂動を加える}
+    \label{fig:gait-07-history-offset}
+  \end{subfigure}%
+  \caption{周波数掃引時の各点における最終位相差の絶対値（$k_p=0.03$，$\sigma=5$）．
+  上昇・下降ともに $\psi_0=\pi/2$ から独立に開始した．
+  摂動を加える場合は切替時に $\phi_2$ に上昇時 $+0.03$，下降時 $-0.03$ rad を加えた．
+  凡例は掃引方向，$\omega_0$ の刻み，保持時間の順に示す．}
+  \label{fig:gait-history}
+\end{figure}
+
+\begin{figure}[tb]
+  \centering
+  \begin{subfigure}[t]{0.495\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{panels/08_agreement_coarse.pdf}
+    \caption{全ばね定数（240試行）}
+    \label{fig:gait-08-agreement-coarse}
+  \end{subfigure}%
+  \hfill%
+  \begin{subfigure}[t]{0.495\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{panels/08_agreement_weak.pdf}
+    \caption{$k_p=0.03$ の長時間計算（21試行）}
+    \label{fig:gait-08-agreement-weak}
+  \end{subfigure}%
+  \caption{弱いフィードバック（$\sigma=0.1$）での位相差の平均変化率．
+  横軸は観測した断面上の位相差に沿って $\sigma\Gamma$ を時間平均した予測値，縦軸は同じ区間のシミュレーション値．
+  両条件とも全試行で変化の向きが一致した．
+  破線は両者が等しい場合を表す．}
+  \label{fig:gait-agreement}
+\end{figure}
+
+\section*{同相・逆相近傍での応答と周期変調}
+近接した2試行の位相差の隔たりを円周上で測り，その対数の時間変化率を求めた．
+$\sigma=5$ では，逆相近傍での拡大から収縮への切替は $w=2.30$ と $2.35$ の間，
+同相近傍での収縮から拡大への切替は $2.70$ と $2.75$ の間にあった．
+これは有限時間における位相差の応答であり，系全体の軌道安定性の判定には追加の解析が必要である．
+
+\begin{figure}[tb]
+  \centering
+  \begin{subfigure}[t]{0.495\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{panels/09_growth_in.pdf}
+    \caption{同相近傍（$\psi=0$）}
+    \label{fig:gait-09-growth-in}
+  \end{subfigure}%
+  \hfill%
+  \begin{subfigure}[t]{0.495\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{panels/09_growth_anti.pdf}
+    \caption{逆相近傍（$\psi=\pi$）}
+    \label{fig:gait-09-growth-anti}
+  \end{subfigure}%
+  \caption{同相・逆相近傍での対数変化率を $\sigma$ で割った値（$k_p=0.03$）．
+  正の値は隔たりの拡大，負の値は収縮を表す．各基準点から $\pm0.01\pi$ ずらした試行を対にし，
+  15秒以降，60秒または隔たりが $0.25$ rad に達するまでのデータを用いた．
+  $\times$ は $\sigma=5$ で摂動を半分にした結果を示す．}
+  \label{fig:gait-growth}
+\end{figure}
+
+\begin{figure}[tb]
+  \centering
+  \begin{subfigure}[t]{0.325\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{panels/10_modulation_transient.pdf}
+    \caption{$\sigma=0.1,\ w=1.0$}
+    \label{fig:gait-10-modulation-transient}
+  \end{subfigure}%
+  \hfill%
+  \begin{subfigure}[t]{0.325\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{panels/10_modulation_small.pdf}
+    \caption{$\sigma=5,\ w=3.5$}
+    \label{fig:gait-10-modulation-small}
+  \end{subfigure}%
+  \hfill%
+  \begin{subfigure}[t]{0.325\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{panels/10_modulation_large.pdf}
+    \caption{$\sigma=5,\ w=0.5$}
+    \label{fig:gait-10-modulation-large}
+  \end{subfigure}%
+  \caption{ばねを外した条件（$k_p=0$，$\psi_0=-0.875\pi$）での位相差の時間変化．
+  (a) は緩やかな過渡応答，(b) は最後の4秒間に見られる小振幅の変調，(c) は大振幅の変調である．
+  (c) では断面上の値がほぼ一定でも周期内の変動幅は $5.20$ rad に達した．}
+  \label{fig:gait-modulation}
+\end{figure}
+
+\section*{全探索条件での分類}
+6通りのばね定数，4通りのゲイン，10通りの固有角周波数について，
+初期位相差を $-0.875\pi,\ -0.5\pi,\ 0.125\pi,\ 0.5\pi$ とした．
+各試行の計算時間は120秒とし，後半の60秒で分類した．
+
+\begin{figure}[tb]
+  \centering
+  \includegraphics[width=\linewidth]{11_coarse.pdf}
+  \caption{全960試行の位相差と分類結果．列は左から $\sigma=0.1,\ 1,\ 3,\ 5$，行は上から
+  $k_p=0,\ 0.001,\ 0.003,\ 0.01,\ 0.03,\ 0.1$．
+  同じ周波数での4試行を重ねた．丸は同期，四角は周期変調の円平均を示し，
+  灰色の $\times$ は未判定の試行の最終値を示す．}
+  \label{fig:gait-coarse}
+\end{figure}
+
+同相は203試行，逆相は101試行，周期変調は53試行で，残る603試行は未判定だった．
+位相差が継続的に1周以上ずれると判定された試行はなかった．
+未判定には観測時間より長い過渡応答が含まれ得る．
+
+この結果には流体力，関節の可動域，モータの速度制限の影響が含まれる．
+ばね定数に伴う同期状態の変化は確認できるが，共振がその原因かどうかはこの解析だけでは特定できない．
+\end{document}
