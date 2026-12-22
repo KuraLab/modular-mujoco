@@ -33,9 +33,12 @@
 >
 > ```
 > python src/controller/scripts/run_two_module_cpg.py                 # open loop, 30 s, CSV in logs/
+> python src/controller/scripts/run_two_module_cpg.py --sigma 0 --paddle-stiffness 0.01
 > python src/controller/scripts/run_two_module_cpg.py --sigma 0.1     # with feedback
 > mjpython src/controller/scripts/run_two_module_cpg.py --view        # viewer on macOS
 > ```
+>
+> In the two-module demo, `--paddle-stiffness` sets the same torsional spring constant (finite, non-negative, in N·m/rad) on `r1_paddle_hinge` and `r2_paddle_hinge`. Each spring has a rest angle of 0 rad and applies torque `-k_p * q_i`. Use `0` to disable both springs or omit the option to keep the model settings.
 >
 > **Four-module Volvocine ring**
 >

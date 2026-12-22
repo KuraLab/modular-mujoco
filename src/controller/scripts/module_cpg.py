@@ -141,12 +141,12 @@ def video_encoder(path: Path, width: int, height: int) -> Iterator[BinaryIO]:
 def run_cpg(
     args: argparse.Namespace, *, fixed_center: bool = False, follow_colony: bool = False,
     float_at_surface: bool = False, flip_start_pose: bool = False, video_path: Path | None = None,
+    paddle_stiffness: float | None = None,
 ) -> tuple[float, list[float], dict[str, float]]:
     """Run and log the demo, then return its elapsed time, phases, and orientation angles."""
     model = load_cpg_model(
         args.model, fixed_center, float_at_surface=float_at_surface, flip_start_pose=flip_start_pose,
     )
-    data = mujoco.MjData(model)
     dt = model.opt.timestep
     max_motor_step = MOTOR_MAX_SPEED * dt
 
@@ -158,6 +158,11 @@ def run_cpg(
     motor_dofs = [joint.dofadr[0] for joint in motor_joints]
     paddle_joints = [model.joint(f"r{i}_paddle_hinge") for i in modules]
     paddle = [joint.qposadr[0] for joint in paddle_joints]
+    if paddle_stiffness is not None:
+        for joint in paddle_joints:
+            model.jnt_stiffness[joint.id] = paddle_stiffness
+            model.qpos_spring[joint.qposadr[0]] = 0.0
+    data = mujoco.MjData(model)
     actuator = [model.actuator(f"r{i}_motor_tau").id for i in modules]
     q_limit = float(paddle_joints[0].range[1])  # Same paddle limits on all CAD copies
     colony_joint = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "colony_orientation")

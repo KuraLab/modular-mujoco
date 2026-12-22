@@ -33,12 +33,18 @@ else:
 def main() -> None:
     parser = cpg_parser(__doc__, module_count=2)
     parser.add_argument("--phi0", type=float, nargs=2, default=(0.0, 0.0), help="initial phases [rad] in module order")
+    parser.add_argument(
+        "--paddle-stiffness", type=float,
+        help="torsional stiffness of both passive paddles [N·m/rad] at 0 rad (0 disables springs, default: use model)",
+    )
     parser.set_defaults(
         model=MODEL_DIR / "test_2_tetra.xml", out=LOG_DIR / "two_module_cpg.csv",
         omega1=2.5 * math.pi, omega2=2.4 * math.pi,
     )
     args = parser.parse_args()
-    elapsed, phi, angles = run_cpg(args)
+    if args.paddle_stiffness is not None and (not math.isfinite(args.paddle_stiffness) or args.paddle_stiffness < 0):
+        parser.error("--paddle-stiffness must be finite and non-negative")
+    elapsed, phi, angles = run_cpg(args, paddle_stiffness=args.paddle_stiffness)
     yaw = angles["yaw"]
 
     dphi = (phi[1] - phi[0] + math.pi) % (2 * math.pi) - math.pi
