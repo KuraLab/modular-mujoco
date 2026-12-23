@@ -1,0 +1,386 @@
+J0 0.0028023941013818805 verified 252 mass matrices
+archived trials 11140
+A k0.1_j1
+k0.1_j1.csv pending 920
+500 9.72 s
+920 17.24 s
+k0.1_j1.csv pending 400
+400 5.48 s
+k0.1_j1.csv pending 540
+500 9.76 s
+540 10.34 s
+A k0.2_j1
+k0.2_j1.csv pending 920
+500 8.88 s
+920 16.66 s
+k0.2_j1.csv pending 720
+500 7.36 s
+720 11.56 s
+A k0.25_j1
+k0.25_j1.csv pending 920
+500 8.83 s
+920 16.65 s
+k0.25_j1.csv pending 540
+500 7.53 s
+540 8.2 s
+A k0.5_j1
+k0.5_j1.csv pending 920
+500 7.96 s
+920 15.73 s
+k0.5_j1.csv pending 540
+500 5.03 s
+540 5.36 s
+A k0.75_j1
+k0.75_j1.csv pending 920
+500 7.89 s
+920 13.67 s
+k0.75_j1.csv pending 540
+500 4.59 s
+540 4.88 s
+A k1_j1
+k1_j1.csv pending 0
+k1_j1.csv pending 0
+A k1.25_j1
+k1.25_j1.csv pending 920
+500 7.91 s
+920 10.6 s
+k1.25_j1.csv pending 540
+500 4.3 s
+540 4.58 s
+A k1.5_j1
+k1.5_j1.csv pending 920
+500 7.98 s
+920 10.72 s
+k1.5_j1.csv pending 540
+500 4.21 s
+540 4.47 s
+A k2_j1
+k2_j1.csv pending 920
+500 7.94 s
+920 10.62 s
+k2_j1.csv pending 540
+500 4.11 s
+540 4.4 s
+A k3_j1
+k3_j1.csv pending 920
+500 8.0 s
+920 10.83 s
+k3_j1.csv pending 540
+500 4.14 s
+540 4.48 s
+A k4_j1
+k4_j1.csv pending 920
+500 8.31 s
+920 11.19 s
+k4_j1.csv pending 720
+500 4.21 s
+720 6.05 s
+C k1.1_j1.1
+k1.1_j1.1.csv pending 920
+500 7.98 s
+920 10.66 s
+k1.1_j1.1.csv pending 540
+500 4.6 s
+540 4.88 s
+C k1.25_j1.25
+k1.25_j1.25.csv pending 920
+500 8.01 s
+920 10.69 s
+k1.25_j1.25.csv pending 540
+500 4.77 s
+540 5.09 s
+C k1.5_j1.5
+k1.5_j1.5.csv pending 920
+500 7.94 s
+920 10.54 s
+k1.5_j1.5.csv pending 360
+360 3.75 s
+C k2_j2
+k2_j2.csv pending 920
+500 7.9 s
+920 10.43 s
+k2_j2.csv pending 360
+360 4.3 s
+C k2.5_j2.5
+k2.5_j2.5.csv pending 920
+500 8.13 s
+920 10.73 s
+k2.5_j2.5.csv pending 540
+500 6.58 s
+540 7.0 s
+C k3_j3
+k3_j3.csv pending 920
+500 7.91 s
+920 10.54 s
+k3_j3.csv pending 360
+360 5.13 s
+C k4_j4
+k4_j4.csv pending 920
+500 9.54 s
+920 12.45 s
+k4_j4.csv pending 360
+360 6.49 s
+C k5_j5
+k5_j5.csv pending 920
+500 9.81 s
+920 12.99 s
+k5_j5.csv pending 360
+360 7.38 s
+C k10_j10
+k10_j10.csv pending 920
+500 11.96 s
+920 16.15 s
+k10_j10.csv pending 360
+360 10.61 s
+B k1_j1.1
+k1_j1.1.csv pending 0
+k1_j1.1.csv pending 0
+B k1_j1.25
+k1_j1.25.csv pending 0
+k1_j1.25.csv pending 0
+B k1_j1.5
+k1_j1.5.csv pending 0
+k1_j1.5.csv pending 0
+B k1_j2
+k1_j2.csv pending 0
+k1_j2.csv pending 0
+B k1_j3
+k1_j3.csv pending 0
+k1_j3.csv pending 0
+B k1_j4
+k1_j4.csv pending 920
+500 9.65 s
+920 12.6 s
+k1_j4.csv pending 360
+360 7.98 s
+B k1_j5
+k1_j5.csv pending 0
+k1_j5.csv pending 0
+B k1_j10
+k1_j10.csv pending 0
+k1_j10.csv pending 0
+D k0.25_j1.25
+k0.25_j1.25.csv pending 920
+500 9.29 s
+920 17.61 s
+k0.25_j1.25.csv pending 720
+500 6.64 s
+720 11.35 s
+D k0.25_j1.5
+k0.25_j1.5.csv pending 920
+500 8.71 s
+920 16.93 s
+k0.25_j1.5.csv pending 720
+500 6.91 s
+720 11.31 s
+D k0.25_j2
+k0.25_j2.csv pending 920
+500 8.33 s
+920 16.26 s
+k0.25_j2.csv pending 720
+500 7.76 s
+720 9.74 s
+D k0.25_j3
+k0.25_j3.csv pending 920
+500 8.29 s
+920 16.15 s
+k0.25_j3.csv pending 360
+360 7.55 s
+D k0.25_j4
+k0.25_j4.csv pending 920
+500 10.0 s
+920 17.99 s
+k0.25_j4.csv pending 360
+360 10.29 s
+D k0.5_j1.25
+k0.5_j1.25.csv pending 920
+500 7.96 s
+920 15.32 s
+k0.5_j1.25.csv pending 360
+360 4.19 s
+D k0.5_j1.5
+k0.5_j1.5.csv pending 920
+500 8.03 s
+920 14.98 s
+k0.5_j1.5.csv pending 360
+360 4.56 s
+D k0.5_j2
+k0.5_j2.csv pending 920
+500 7.93 s
+920 16.29 s
+k0.5_j2.csv pending 540
+500 10.43 s
+540 11.02 s
+D k0.5_j3
+k0.5_j3.csv pending 920
+500 9.51 s
+920 16.29 s
+k0.5_j3.csv pending 360
+360 6.34 s
+D k0.5_j4
+k0.5_j4.csv pending 920
+500 9.73 s
+920 16.75 s
+k0.5_j4.csv pending 360
+360 8.42 s
+D k0.75_j1.25
+k0.75_j1.25.csv pending 920
+500 7.94 s
+920 13.57 s
+k0.75_j1.25.csv pending 540
+500 5.3 s
+540 5.63 s
+D k0.75_j1.5
+k0.75_j1.5.csv pending 920
+500 7.92 s
+920 12.74 s
+k0.75_j1.5.csv pending 540
+500 5.82 s
+540 6.18 s
+D k0.75_j2
+k0.75_j2.csv pending 920
+500 7.91 s
+920 12.15 s
+k0.75_j2.csv pending 360
+360 4.9 s
+D k0.75_j3
+k0.75_j3.csv pending 920
+500 7.89 s
+920 12.24 s
+k0.75_j3.csv pending 360
+360 5.83 s
+D k0.75_j4
+k0.75_j4.csv pending 920
+500 9.7 s
+920 14.06 s
+k0.75_j4.csv pending 180
+180 4.07 s
+D k1.25_j1.5
+k1.25_j1.5.csv pending 920
+500 7.88 s
+920 10.48 s
+k1.25_j1.5.csv pending 540
+500 5.28 s
+540 5.62 s
+D k1.25_j2
+k1.25_j2.csv pending 920
+500 7.9 s
+920 10.44 s
+k1.25_j2.csv pending 360
+360 4.5 s
+D k1.25_j3
+k1.25_j3.csv pending 920
+500 7.9 s
+920 10.55 s
+k1.25_j3.csv pending 360
+360 5.5 s
+D k1.25_j4
+k1.25_j4.csv pending 920
+500 9.67 s
+920 12.55 s
+k1.25_j4.csv pending 360
+360 7.74 s
+D k1.5_j1.25
+k1.5_j1.25.csv pending 920
+500 7.91 s
+920 10.56 s
+k1.5_j1.25.csv pending 540
+500 4.69 s
+540 4.99 s
+D k1.5_j2
+k1.5_j2.csv pending 920
+500 7.93 s
+920 10.48 s
+k1.5_j2.csv pending 360
+360 4.4 s
+D k1.5_j3
+k1.5_j3.csv pending 920
+500 7.9 s
+920 10.55 s
+k1.5_j3.csv pending 360
+360 5.46 s
+D k1.5_j4
+k1.5_j4.csv pending 920
+500 9.56 s
+920 12.37 s
+k1.5_j4.csv pending 360
+360 7.07 s
+D k2_j1.25
+k2_j1.25.csv pending 920
+500 7.91 s
+920 10.57 s
+k2_j1.25.csv pending 360
+360 3.31 s
+D k2_j1.5
+k2_j1.5.csv pending 920
+500 7.9 s
+920 10.51 s
+k2_j1.5.csv pending 540
+500 5.02 s
+540 5.31 s
+D k2_j3
+k2_j3.csv pending 920
+500 7.98 s
+920 10.62 s
+k2_j3.csv pending 360
+360 5.06 s
+D k2_j4
+k2_j4.csv pending 920
+500 9.45 s
+920 12.35 s
+k2_j4.csv pending 360
+360 7.11 s
+D k3_j1.25
+k3_j1.25.csv pending 920
+500 7.93 s
+920 10.63 s
+k3_j1.25.csv pending 540
+500 4.39 s
+540 4.68 s
+D k3_j1.5
+k3_j1.5.csv pending 920
+500 7.9 s
+920 10.5 s
+k3_j1.5.csv pending 540
+500 4.95 s
+540 5.28 s
+D k3_j2
+k3_j2.csv pending 920
+500 7.9 s
+920 10.46 s
+k3_j2.csv pending 360
+360 4.11 s
+D k3_j4
+k3_j4.csv pending 920
+500 9.44 s
+920 12.34 s
+k3_j4.csv pending 360
+360 6.92 s
+D k4_j1.25
+k4_j1.25.csv pending 920
+500 7.96 s
+920 10.66 s
+k4_j1.25.csv pending 540
+500 4.31 s
+540 4.57 s
+D k4_j1.5
+k4_j1.5.csv pending 920
+500 7.99 s
+920 10.62 s
+k4_j1.5.csv pending 540
+500 4.79 s
+540 5.09 s
+D k4_j2
+k4_j2.csv pending 920
+500 7.87 s
+920 10.44 s
+k4_j2.csv pending 360
+360 4.05 s
+D k4_j3
+k4_j3.csv pending 920
+500 7.89 s
+920 10.46 s
+k4_j3.csv pending 540
+500 6.91 s
+540 7.35 s
+completed 63
