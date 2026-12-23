@@ -225,9 +225,13 @@ def maps(pdf,out,rows):
 
 
 def coupling(pdf,out,opened):
-    fig,axs=page(1,2,height=3.5)
-    fig.subplots_adjust(bottom=.35, wspace=.3)
-    for ax,k,grid,ws in [(axs[0],.01,'open_coarse',[1.5,2.,2.5,3.,4.]),(axs[1],.03,'open_fine',[2.2,2.4,2.5,2.6,2.8])]:
+    coarse = [1.5,2.,2.5,3.,4.]
+    cases = [(0.,'open_coarse',coarse), (.01,'open_coarse',coarse),
+             (.03,'open_fine',[2.2,2.4,2.5,2.6,2.8])]
+    fig,axs=page(1,3,height=3.5)
+    fig.set_figwidth(12.5)
+    fig.subplots_adjust(left=.07,bottom=.35,wspace=.3)
+    for ax,(k,grid,ws) in zip(axs,cases,strict=True):
         ax.axhline(0,color=GREY,lw=1)
         for w,c in zip(ws,[NAVY,TEAL,GOLD,VIOLET,RED]):
             x,y=xy(select(opened,grid=grid,k=k,w=w),'psi0','gamma')
@@ -237,7 +241,7 @@ def coupling(pdf,out,opened):
         ax.legend(title=r'$\omega_0/\pi$',fontsize=8,loc='upper center',bbox_to_anchor=(.5,-.26),ncol=5, columnspacing=1., handlelength=1.5)
     axs[0].set_ylabel(r'Interaction  $\Gamma(\psi)$')
     save(pdf,out,fig,'05_coupling')
-    panels(out,fig,'05_coupling',['k001','k003'],xlabel=PSI,ylabel=axs[0].get_ylabel(),
+    panels(out,fig,'05_coupling',['k0','k001','k003'],xlabel=PSI,ylabel=axs[0].get_ylabel(),
            columns=5,legend_title=r'$\omega_0/\pi$')
 
 

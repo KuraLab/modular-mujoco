@@ -153,24 +153,38 @@ $0.50\pi$，$0.75\pi$，$0.95\pi$ の場合は逆相に収束した．
 
 \begin{figure}[tb]
   \centering
-  \begin{subfigure}[t]{0.495\linewidth}
+  \begin{subfigure}[t]{0.325\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{panels/05_coupling_k0.pdf}
+    \caption{$k_p=0$（ばねなし）}
+    \label{fig:gait-05-coupling-k0}
+  \end{subfigure}%
+  \hfill%
+  \begin{subfigure}[t]{0.325\linewidth}
     \centering
     \includegraphics[width=\linewidth]{panels/05_coupling_k001.pdf}
     \caption{$k_p=0.01$}
     \label{fig:gait-05-coupling-k001}
   \end{subfigure}%
   \hfill%
-  \begin{subfigure}[t]{0.495\linewidth}
+  \begin{subfigure}[t]{0.325\linewidth}
     \centering
     \includegraphics[width=\linewidth]{panels/05_coupling_k003.pdf}
     \caption{$k_p=0.03$}
     \label{fig:gait-05-coupling-k003}
   \end{subfigure}%
   \caption{開ループ（$\sigma=0$）の相互作用関数．
+  全条件でパドルの可動域を $\pm 22.5^\circ$ とし，$k_p=0$ では関節のばね，粘性減衰，摩擦をゼロとした．
+  (a) と (b) は同じ固有角周波数で比較し，(c) は同期状態が変化する周波数帯を拡大した．縦軸の範囲は各図で異なる．
   各点は周期平均を示し，$\psi=\pi$ には $-\pi$ の値を再掲した．
   $k_p=0.03$，$w=2.50$ では，奇成分の中間の零点は $\psi\simeq\pm0.438\pi$ にあり，正の傾きから反発が予測される．}
   \label{fig:gait-coupling}
 \end{figure}
+
+$k_p=0$ でも，流体力と関節の可動域制限はモデルに残る．
+同相と逆相の近傍で $w$ を $0.1$ 刻みで変えて調べると，逆相における $\Gamma$ の傾きは
+$w=2.7$ と $2.8$ の間で正から負に変わり，同相での傾きは両測定点で負であった．
+弱結合近似では，$w=2.8$ で同相と逆相の両方への引き込みが予測される．
 
 \begin{figure}[tb]
   \centering
